@@ -28,17 +28,27 @@ class LinearRegressionModel:
             return W
 
     def predict(self, W, X):
-        X = np.c_[np.ones((X.shape[0], 1)), X]
         return X @ W
 
     def calculate_normal_form(self, X, y):
+        # Ensure y is a column vector
+        if hasattr(y, "to_numpy"):
+            y = y.to_numpy().reshape(-1, 1)
+        else:
+            y = np.asarray(y).reshape(-1, 1)
         W = np.linalg.inv(X.T @ X) @ X.T @ y
+        print(W.shape)
 
         return W
 
     def gradient_descent(self, X, y):
-        # Add the extra 1s column
-        X = np.c_[np.ones((X.shape[0], 1)), X]
+        # Ensure y is a column vector
+        if hasattr(y, "to_numpy"):
+            y = y.to_numpy().reshape(-1, 1)
+        else:
+            y = np.asarray(y).reshape(-1, 1)
+
+        print(X.shape, y.shape)
         m, n = X.shape
         W = np.zeros((n, 1))  # initialize weights
 
