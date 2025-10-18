@@ -1,5 +1,4 @@
 import numpy as np
-import pandas as pd
 from sklearn.preprocessing import StandardScaler
 import matplotlib.pyplot as plt
 import data_split
@@ -12,9 +11,10 @@ def train_model():
         "California_Houses.csv"
     )
 
-    X_train_scaled = StandardScaler().fit_transform(X_train)
-    X_val_scaled = StandardScaler().fit_transform(X_val)
-    X_test_scaled = StandardScaler().fit_transform(X_test)
+    scaler = StandardScaler().fit(X_train)
+    X_train_scaled = scaler.transform(X_train)
+    X_val_scaled = scaler.transform(X_val)
+    X_test_scaled = scaler.transform(X_test)
 
     print(X_train.describe())
 
@@ -27,6 +27,12 @@ def train_model():
 def predict(W, X):
     X = np.c_[np.ones((X.shape[0], 1)), X]
     return X @ W
+
+
+def calculate_metrics(y_true, y_pred):
+    mse = np.mean((y_true - y_pred) ** 2)
+    mae = np.mean(np.abs(y_true - y_pred))
+    return mse, mae
 
 
 def calculate_normal_form(X, y):
@@ -56,7 +62,12 @@ def calculate_normal_form(X, y):
 
 
 def gradient_descent(X, y, learning_rate=LEARNING_RATE, iterations=100):
-    y = y.to_numpy().reshape(-1, 1)  # make sure y is a column vector
+
+    # Handle both pandas Series and numpy arrays
+    if hasattr(y, "to_numpy"):
+        y = y.to_numpy().reshape(-1, 1)
+    else:
+        y = y.reshape(-1, 1)  # Already numpy array
 
     # Add the extra 1s column
     X = np.c_[np.ones((X.shape[0], 1)), X]
@@ -84,12 +95,21 @@ def gradient_descent(X, y, learning_rate=LEARNING_RATE, iterations=100):
     return W, cost_history
 
 
-# W, X_train, y_train, X_val, y_val, X_test, y_test = train_model()
-# y_pred = predict(W, X_val)
-# print("Predictions from Normal equation (first 5):", y_pred[:5])
+W, X_train_scaled, X_val_scaled, X_test_scaled, y_train, y_val, y_test = train_model()
+y_pred = predict(W, X_val_scaled)
+print("Predictions from Normal equation (first 5):", y_pred[:5])
 
-# W = gradient_descent(X_train, y_train)
-# y_pred = predict(W, X_val)
-# print("Predictions from Gradient Descent (first 5):", y_pred[:5])
+W, cost_history = gradient_descent(
+    X_train_scaled, y_train, learning_rate=0.01, iterations=1000
+)
+y_pred_gd = predict(W, X_val_scaled)
+print("Predictions from Gradient Descent (first 5):", y_pred_gd[:5])
+# print("Cost in gradient descent", cost_history)
 
-train_model()
+
+# Plot cost history
+plt.plot(cost_history)
+plt.xlabel("Iterations")
+plt.ylabel("Cost")
+plt.title("Cost Reduction over Time")
+plt.show()
