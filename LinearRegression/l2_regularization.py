@@ -1,6 +1,6 @@
 import numpy as np
 
-class l2_regularization:
+class L2RegularizationModel:
 
     # Before calling fit() or predict(), input feature matrix (X) must be:
     # - scaled (standardized)
