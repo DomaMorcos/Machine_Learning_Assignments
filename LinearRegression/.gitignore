@@ -1,0 +1,6 @@
+# Python bytecode files
+__pycache__/
+*.pyc
+
+# Ignore test file
+test.py
