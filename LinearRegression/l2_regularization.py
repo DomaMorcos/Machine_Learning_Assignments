@@ -64,9 +64,9 @@ class L2RegularizationModel:
             # Update weights
             self.w -= self.learning_rate * gradient
 
-    def predict(self, X: np.ndarray) -> np.ndarray:
+    def predict(self, w=None, X: np.ndarray=None) -> np.ndarray:
         # Predicts target values for the given feature matrix X using the trained weights.
-        if self.w is None:
+        if w is None:
             raise RuntimeError("Model must be fitted before predicting.")
         
-        return X @ self.w
+        return X @ w
