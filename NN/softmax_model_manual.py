@@ -79,7 +79,7 @@ def evaluate_softmax_regression(model, dataloader):
     return total_loss / total, correct / total
 
 # Training function
-def train_softmax_regression(model, train_loader, val_loader, epochs=50, lr=0.01):
+def train_softmax_regression_from_scratch(model, train_loader, val_loader, epochs=50, lr=0.01):
     # Set up optimizer: Stochastic Gradient Descent
     # provide model parameters (weights and biases) and learning rate to optimizer
     optimizer = optim.SGD(model.parameters(), lr=lr)
@@ -129,7 +129,7 @@ def train_softmax_regression(model, train_loader, val_loader, epochs=50, lr=0.01
     return train_losses, val_losses, train_accs, val_accs
 
 # Prediction function
-def predict_softmax_regression(model, dataloader):
+def predict_softmax_regression_from_scratch(model, dataloader):
     # Set model to evaluation mode
     model.eval()
     # Initialize lists to store true labels and predictions
