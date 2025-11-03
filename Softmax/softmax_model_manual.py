@@ -146,6 +146,7 @@ def predict_softmax_regression_from_scratch(model, dataloader):
     model.eval()
     # Initialize lists to store true labels and predictions
     y_true, y_pred = [], []
+    all_images = []
 
     device = next(model.parameters()).device
 
@@ -161,6 +162,7 @@ def predict_softmax_regression_from_scratch(model, dataloader):
             # accumulate true labels and predictions
             y_true.extend(labels.cpu().numpy())
             y_pred.extend(preds.cpu().numpy())
-    
+
+            all_images.extend(inputs.cpu().numpy())
     # return numpy arrays of true labels and predictions
-    return np.array(y_true), np.array(y_pred)
+    return np.array(all_images), np.array(y_true), np.array(y_pred)
