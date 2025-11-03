@@ -2,6 +2,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.optim as optim
+import time
 
 # Simple Softmax Regression model that inherits from nn.Module
 # from scratch implementation of the linear layer
@@ -59,10 +60,15 @@ def evaluate_softmax_regression(model, dataloader):
     model.eval()
     # Initialize metrics
     total_loss, correct, total = 0, 0, 0
+    
+    device = next(model.parameters()).device
+    
     # Disable gradient computation for evaluation to save memory and computation time
     with torch.no_grad():
         # loop over batches
         for inputs, labels in dataloader:
+            inputs, labels = inputs.to(device), labels.to(device)
+
             # perform forward pass to get logits for this batch
             logits = model(inputs)
             # compute loss for this batch
@@ -87,6 +93,9 @@ def train_softmax_regression_from_scratch(model, train_loader, val_loader, epoch
     # Initialize lists to store metrics for each epoch
     train_losses, val_losses, train_accs, val_accs = [], [], [], []
 
+    device = next(model.parameters()).device
+
+    start_time = time.time()
     # Training loop: iterate over number of epochs
     # Each epoch processes the entire training dataset once
     for epoch in range(epochs):
@@ -96,6 +105,8 @@ def train_softmax_regression_from_scratch(model, train_loader, val_loader, epoch
         total_loss, correct, total = 0, 0, 0
         # loop over batches in training data
         for inputs, labels in train_loader:
+            inputs, labels = inputs.to(device), labels.to(device)
+
             # zero the gradients from previous step to prevent accumulation and start fresh
             optimizer.zero_grad()
             # perform forward pass to get logits for this batch
@@ -124,7 +135,8 @@ def train_softmax_regression_from_scratch(model, train_loader, val_loader, epoch
         val_accs.append(val_acc)
         # print metrics for this epoch
         print(f"Epoch {epoch+1}/{epochs} Train Loss: {train_losses[-1]:.4f} Val Loss: {val_loss:.4f} Train Acc: {train_accs[-1]:.4f} Val Acc: {val_acc:.4f}")
-
+    end_time = time.time() - start_time
+    print(f"Training completed in: {end_time:.2f} seconds")
     # return training and validation metrics over all epochs
     return train_losses, val_losses, train_accs, val_accs
 
@@ -134,10 +146,14 @@ def predict_softmax_regression_from_scratch(model, dataloader):
     model.eval()
     # Initialize lists to store true labels and predictions
     y_true, y_pred = [], []
+
+    device = next(model.parameters()).device
+
     # Disable gradient computation for prediction to save memory and computation time
     with torch.no_grad():
         # loop over batches
         for inputs, labels in dataloader:
+            inputs, labels = inputs.to(device), labels.to(device)
             # perform forward pass to get logits for this batch
             logits = model(inputs)
             # convert logits into final predictions by finding index of highest logit for each sample accross class dimension

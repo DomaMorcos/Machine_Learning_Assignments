@@ -1,15 +1,15 @@
 import torch
 import torch.nn as nn
-
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+import time
+# device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 class LogisticRegressionModel(nn.Module):
     def __init__(self, n_input_features=784):
         super(LogisticRegressionModel, self).__init__()
         # Manual parameters
-        self.W = torch.randn(n_input_features, 1, device=device)
-        self.b = torch.zeros(1, device=device)
+        self.W = torch.randn(n_input_features, 1)
+        self.b = torch.zeros(1)
 
     def sigmoid(self, z):
         return 1 / (1 + torch.exp(-z))
@@ -32,7 +32,7 @@ class LogisticRegressionModel(nn.Module):
         total = 0
         with torch.no_grad():
             for X, y in data_loader:
-                X, y = X.to(device), y.to(device).float().unsqueeze(1)
+                X, y = X, y.float().unsqueeze(1)
                 y_pred = self(X)
                 loss = self.binary_cross_entropy(y_pred, y)
                 preds = (y_pred >= 0.5).float()
@@ -47,13 +47,15 @@ class LogisticRegressionModel(nn.Module):
         train_losses, val_losses = [], []
         train_accuracies, val_accuracies = [], []
 
+        start_time = time.time()
+
         for epoch in range(num_epochs):
             total_loss = 0.0
             correct = 0
             total = 0
 
             for X, y in train_loader:
-                X, y = X.to(device), y.to(device).float().unsqueeze(1)
+                X, y = X, y.float().unsqueeze(1)
 
                 # Forward pass
                 y_pred = self(X)
@@ -97,10 +99,16 @@ class LogisticRegressionModel(nn.Module):
                     else ""
                 )
             )
-
+        end_time = time.time() - start_time
+        print(f"Training completed in: {end_time:.2f} seconds")
         return {
             "train_losses": train_losses,
             "val_losses": val_losses,
             "train_accuracies": train_accuracies,
             "val_accuracies": val_accuracies,
         }
+    def predict(self, X):
+        with torch.no_grad():
+            y_pred = self(X)
+            preds = (y_pred >= 0.5).float()
+        return preds.squeeze() 
