@@ -30,10 +30,15 @@ def evaluate_softmax_regression(model, dataloader):
     model.eval()
     # Initialize metrics
     total_loss, correct, total = 0, 0, 0
+
+    device = next(model.parameters()).device
+    
     # Disable gradient computation for evaluation to save memory and computation time
     with torch.no_grad():
         # loop over batches
         for inputs, labels in dataloader:
+            inputs, labels = inputs.to(device), labels.to(device)
+
             # perform forward pass to get logits for this batch
             logits = model(inputs)
             # compute loss for this batch
@@ -58,6 +63,8 @@ def train_softmax_regression(model, train_loader, val_loader, epochs=50, lr=0.01
     # Initialize lists to store metrics for each epoch
     train_losses, val_losses, train_accs, val_accs = [], [], [], []
 
+    device = next(model.parameters()).device
+
     # Training loop: iterate over number of epochs
     # Each epoch processes the entire training dataset once
     for epoch in range(epochs):
@@ -67,6 +74,8 @@ def train_softmax_regression(model, train_loader, val_loader, epochs=50, lr=0.01
         total_loss, correct, total = 0, 0, 0
         # loop over batches in training data
         for inputs, labels in train_loader:
+            inputs, labels = inputs.to(device), labels.to(device)
+
             # zero the gradients from previous step to prevent accumulation and start fresh
             optimizer.zero_grad()
             # perform forward pass to get logits for this batch
@@ -105,10 +114,15 @@ def predict_softmax_regression(model, dataloader):
     model.eval()
     # Initialize lists to store true labels and predictions
     y_true, y_pred = [], []
+
+    device = next(model.parameters()).device
+
     # Disable gradient computation for prediction to save memory and computation time
     with torch.no_grad():
         # loop over batches
         for inputs, labels in dataloader:
+            inputs, labels = inputs.to(device), labels.to(device)
+
             # perform forward pass to get logits for this batch
             logits = model(inputs)
             # convert logits into final predictions by finding index of highest logit for each sample accross class dimension
