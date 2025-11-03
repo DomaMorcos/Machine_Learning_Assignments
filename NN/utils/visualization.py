@@ -30,6 +30,63 @@ def plot_training_curves(train_losses, val_losses, train_accs, val_accs, title="
     plt.show()
 
 
+def plot_convergence_analysis(train_losses, val_losses, window=5):
+    """
+    Analyze convergence by plotting loss gradient and moving average
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(15, 5))
+    
+    epochs = range(1, len(train_losses) + 1)
+    
+    # Moving average
+    train_ma = np.convolve(train_losses, np.ones(window)/window, mode='valid')
+    val_ma = np.convolve(val_losses, np.ones(window)/window, mode='valid')
+    ma_epochs = range(window, len(train_losses) + 1)
+    
+    axes[0].plot(epochs, train_losses, alpha=0.3, label='Train Loss (raw)')
+    axes[0].plot(epochs, val_losses, alpha=0.3, label='Val Loss (raw)')
+    axes[0].plot(ma_epochs, train_ma, linewidth=2, label=f'Train MA({window})')
+    axes[0].plot(ma_epochs, val_ma, linewidth=2, label=f'Val MA({window})')
+    axes[0].set_xlabel('Epoch')
+    axes[0].set_ylabel('Loss')
+    axes[0].set_title('Loss with Moving Average')
+    axes[0].legend()
+    axes[0].grid(True, alpha=0.3)
+    
+    # Loss gradient (rate of change)
+    train_grad = np.gradient(train_losses)
+    val_grad = np.gradient(val_losses)
+    
+    axes[1].plot(epochs, train_grad, label='Train Loss Gradient', linewidth=2)
+    axes[1].plot(epochs, val_grad, label='Val Loss Gradient', linewidth=2)
+    axes[1].axhline(y=0, color='k', linestyle='--', alpha=0.5)
+    axes[1].set_xlabel('Epoch')
+    axes[1].set_ylabel('Loss Gradient')
+    axes[1].set_title('Convergence Speed (Loss Rate of Change)')
+    axes[1].legend()
+    axes[1].grid(True, alpha=0.3)
+    
+    plt.tight_layout()
+    plt.show()
+    
+    # Convergence metrics
+    final_train_grad = np.abs(train_grad[-5:]).mean()
+    final_val_grad = np.abs(val_grad[-5:]).mean()
+    
+    print("\n" + "="*50)
+    print("CONVERGENCE ANALYSIS")
+    print("="*50)
+    print(f"Final Train Loss Gradient: {final_train_grad:.6f}")
+    print(f"Final Val Loss Gradient: {final_val_grad:.6f}")
+    
+    if final_val_grad < 0.001:
+        print("✓ Model has converged (stable)")
+    elif final_val_grad < 0.01:
+        print("⚠ Model is converging slowly")
+    else:
+        print("✗ Model has not converged")
+
+
 def plot_confusion_matrix(cm, labels=list(range(10)), title="Confusion Matrix"):
     """Plot confusion matrix"""
     plt.figure(figsize=(10, 8))

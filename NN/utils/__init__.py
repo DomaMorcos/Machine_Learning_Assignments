@@ -1,10 +1,11 @@
 from .data_loader import prepare_data
-from .training import train_model, evaluate_model, get_predictions
+from .training import train_model, evaluate_model, get_predictions, load_checkpoint
 from .visualization import (
     plot_training_curves, 
     plot_confusion_matrix,
     analyze_misclassifications,
-    per_class_accuracy
+    per_class_accuracy,
+    plot_convergence_analysis
 )
 
 __all__ = [
@@ -12,8 +13,10 @@ __all__ = [
     'train_model',
     'evaluate_model',
     'get_predictions',
+    'load_checkpoint',
     'plot_training_curves',
     'plot_confusion_matrix',
     'analyze_misclassifications',
-    'per_class_accuracy'
+    'per_class_accuracy',
+    'plot_convergence_analysis'
 ]
