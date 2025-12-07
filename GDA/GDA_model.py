@@ -2,10 +2,6 @@ import numpy as np
 
 
 class GaussianGenerativeModel:
-    """
-    A Gaussian Generative Classifier with a shared covariance matrix.
-    Models p(y) and p(x|y) ~ N(mu_k, Sigma) and predicts using Bayes' rule.
-    """
 
     def __init__(self):
         self.classes = None
@@ -65,18 +61,16 @@ class GaussianGenerativeModel:
         sigma_inv = np.linalg.pinv(sigma_lambda)
 
         # We calculate the score for each class k for all samples
-        # Score_k = log(pi_k) + log(N(x; mu_k, sigma))
-        # Since Sigma is shared, we can ignore the determinant term (-0.5 * log|Sigma|)
-        # The term we need is: log(pi_k) - 0.5 * (x - mu_k)^T Sigma^-1 (x - mu_k)
+        # Score_k = log(pi_k) + log(N(x; mu_k, sigma)
 
         scores = np.zeros((n_samples, n_classes))
 
-        # Loop over each class to compute distances between samples and class means
+        # compute distances between samples and class means for each class
         for idx, k in enumerate(self.classes):
-            # Get mean for this class
+            # get mean for this class
             mu_k = self.means[idx]
 
-            # This is to center the new point (the test image)
+            # center the new point (the test image)
             X_centered_k = X - mu_k
 
             # Calculate Mahalanobis distance term: (x-mu)^T Sigma^-1 (x-mu)
