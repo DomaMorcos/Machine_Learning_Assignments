@@ -41,28 +41,36 @@ class ManualNaiveBayes:
         n_samples, n_features = X.shape
         preds = np.zeros((n_samples, len(self.classes)))
 
+        epsilon = 1e-10 # to prevent log(0)
+
         for idx, c in enumerate(self.classes):
             # Log Prior
-            preds[:, idx] = np.log(self.priors[c])
+            preds[:, idx] = np.log(self.priors[c] + epsilon)
 
             # add Log Likelihoods
             for i in range(n_features):
                 # look up prob for specific feature value in X
                 feature_vals = X[:, i]
 
+                # default prob for unseen values
+                prob_values = np.full(n_samples, epsilon)
+
                 # check for unseen values in validation set (fallback to small prob)
                 # clip to bounds of known feature values
-                valid_mask = feature_vals < len(self.likelihoods[c][i]) 
+                max_valid_index = len(self.likelihoods[c][i])
+                valid_mask = feature_vals < max_valid_index 
+
+                # retrieve the actual probability from likelihoods for valid values
+                valid_vals = feature_vals[valid_mask]
 
                 # get probs
-                probs = np.zeros(n_samples)
-                probs[valid_mask] = self.likelihoods[c][i][feature_vals[valid_mask]]
+                fetched_probs = self.likelihoods[c][i][valid_vals]
+                prob_values[valid_mask] = fetched_probs
 
-                # handle unseen vals (which smoothing doesn't handle)
-                preds[~valid_mask] = 1e-10
-                
-                preds[:, idx] += np.log(probs)
+                # ensure no zero probabilities  
+                prob_values = np.maximum(prob_values, epsilon)
 
+                preds[:, idx] += np.log(prob_values)
         return preds
     
     def predict(self, X):
